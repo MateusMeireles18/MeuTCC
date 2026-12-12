@@ -31,7 +31,8 @@ import {
   timeOutline,
   alertCircleOutline,
   personOutline,
-  callOutline
+  callOutline,
+  closeCircleOutline
 } from 'ionicons/icons';
 
 @Component({
@@ -64,6 +65,10 @@ export class HomePage implements OnInit {
   telefone: string = '';
   status: StatusOrcamento = 'Pendente';
 
+  mostrarPlaca = false;
+  mostrarCliente = false;
+  mostrarTelefone = false;
+
   itens: ItemCadastro[] = [
     { nome: '', quantidade: 1, preco: 0, tipo: 'peca' }
   ];
@@ -88,7 +93,8 @@ export class HomePage implements OnInit {
       timeOutline,
       alertCircleOutline,
       personOutline,
-      callOutline
+      callOutline,
+      closeCircleOutline
     });
   }
 
@@ -105,6 +111,11 @@ export class HomePage implements OnInit {
             this.cliente = cadastro.cliente || '';
             this.telefone = cadastro.telefone || '';
             this.status = cadastro.status || 'Pendente';
+
+            if (this.placa) this.mostrarPlaca = true;
+            if (this.cliente) this.mostrarCliente = true;
+            if (this.telefone) this.mostrarTelefone = true;
+
             this.itens = cadastro.itens?.length
               ? cadastro.itens.map(i => ({ ...i, tipo: i.tipo || 'peca' }))
               : [{ nome: '', quantidade: 1, preco: 0, tipo: 'peca' }];
@@ -118,6 +129,27 @@ export class HomePage implements OnInit {
   formatarPlaca() {
     if (this.placa) {
       this.placa = this.placa.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    }
+  }
+
+  adicionarCampo(tipo: 'placa' | 'cliente' | 'telefone') {
+    if (tipo === 'placa') this.mostrarPlaca = true;
+    if (tipo === 'cliente') this.mostrarCliente = true;
+    if (tipo === 'telefone') this.mostrarTelefone = true;
+  }
+
+  removerCampo(tipo: 'placa' | 'cliente' | 'telefone') {
+    if (tipo === 'placa') {
+      this.placa = '';
+      this.mostrarPlaca = false;
+    }
+    if (tipo === 'cliente') {
+      this.cliente = '';
+      this.mostrarCliente = false;
+    }
+    if (tipo === 'telefone') {
+      this.telefone = '';
+      this.mostrarTelefone = false;
     }
   }
 
@@ -136,20 +168,35 @@ export class HomePage implements OnInit {
     item.tipo = tipo;
   }
 
+  getQtd(item: ItemCadastro): number {
+    if (item.tipo === 'servico') return 1;
+    if (item.quantidade === null || item.quantidade === undefined || (item.quantidade as any) === '') {
+      return 1;
+    }
+    const val = Number(item.quantidade);
+    return isNaN(val) ? 1 : val;
+  }
+
+  getItemTotal(item: ItemCadastro): number {
+    const qtd = this.getQtd(item);
+    const preco = Number(item.preco) || 0;
+    return qtd * preco;
+  }
+
   getTotalPecas(): number {
     return this.itens
       .filter(i => (i.tipo || 'peca') === 'peca')
-      .reduce((acc, item) => acc + ((item.quantidade || 0) * (item.preco || 0)), 0);
+      .reduce((acc, item) => acc + this.getItemTotal(item), 0);
   }
 
   getTotalServicos(): number {
     return this.itens
       .filter(i => i.tipo === 'servico')
-      .reduce((acc, item) => acc + ((item.quantidade || 0) * (item.preco || 0)), 0);
+      .reduce((acc, item) => acc + this.getItemTotal(item), 0);
   }
 
   getTotalGeral(): number {
-    return this.itens.reduce((acc, item) => acc + ((item.quantidade || 0) * (item.preco || 0)), 0);
+    return this.itens.reduce((acc, item) => acc + this.getItemTotal(item), 0);
   }
 
   async mostrarToast(mensagem: string) {
@@ -174,18 +221,22 @@ export class HomePage implements OnInit {
   enviar() {
     const moto = this.moto.trim();
     if (!moto) {
-      this.mostrarAlerta('Atenção', 'Informe o modelo da moto.');
+      this.mostrarAlerta('Atenção', 'Informe a identificação da moto.');
       return;
     }
 
-    const itensValidos = this.itens.filter(i => (i.nome && i.nome.trim() !== '') || i.preco > 0);
-    const itensParaSalvar = itensValidos.length > 0 ? itensValidos : this.itens;
+    const itensValidos = this.itens.filter(i => (i.nome && i.nome.trim() !== '') || (i.preco && Number(i.preco) > 0));
+    const itensParaSalvar = (itensValidos.length > 0 ? itensValidos : this.itens).map(i => ({
+      ...i,
+      quantidade: this.getQtd(i),
+      preco: Number(i.preco) || 0
+    }));
 
     const cadastroFinal: Cadastro = {
       moto,
-      placa: this.placa.trim().toUpperCase(),
-      cliente: this.cliente.trim(),
-      telefone: this.telefone.trim(),
+      placa: this.mostrarPlaca ? this.placa.trim().toUpperCase() : '',
+      cliente: this.mostrarCliente ? this.cliente.trim() : '',
+      telefone: this.mostrarTelefone ? this.telefone.trim() : '',
       status: this.status,
       itens: itensParaSalvar
     };
@@ -230,6 +281,9 @@ export class HomePage implements OnInit {
     this.cliente = '';
     this.telefone = '';
     this.status = 'Pendente';
+    this.mostrarPlaca = false;
+    this.mostrarCliente = false;
+    this.mostrarTelefone = false;
     this.itens = [{ nome: '', quantidade: 1, preco: 0, tipo: 'peca' }];
     this.isEditing = false;
     this.editId = null;

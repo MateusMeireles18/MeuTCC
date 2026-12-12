@@ -57,29 +57,17 @@
     align-items: center;
   }
 
-  .tipo-chips {
-    display: flex;
-    gap: 6px;
+  .tag-tipo-servico,
+  .tag-tipo-peca {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--pardal-accent-text);
 
-    .chip-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border-radius: 999px;
-      border: 1px solid var(--pardal-border);
-      background: var(--pardal-surface);
-      color: var(--pardal-text-muted);
-      cursor: pointer;
-
-      &.ativo {
-        background: var(--pardal-accent);
-        color: var(--pardal-btn-primary-text);
-        border-color: var(--pardal-accent);
-        font-weight: 700;
-      }
+    ion-icon {
+      font-size: 0.95rem;
     }
   }
 
@@ -113,21 +101,97 @@
     border: 1px solid var(--pardal-input-border);
   }
 
+  .campo-extra-wrapper {
+    position: relative;
+
+    .campo-com-remover {
+      --padding-end: 38px;
+    }
+
+    .btn-fechar-campo {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--pardal-terracota, #d9534f);
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      z-index: 10;
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+  }
+
+  .botoes-add-campos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 2px 4px;
+
+    .label-add-campos {
+      font-size: 0.78rem;
+      color: var(--pardal-text-muted);
+      font-weight: 600;
+    }
+
+    .tags-add-container {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px dashed var(--pardal-accent);
+      background: var(--pardal-surface);
+      color: var(--pardal-accent-text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      ion-icon {
+        font-size: 0.85rem;
+      }
+
+      &:active {
+        background: var(--pardal-accent);
+        color: var(--pardal-btn-primary-text);
+      }
+    }
+  }
+
   .acoes-adicionar {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+    margin: 4px 0;
 
     ion-button {
       margin: 0;
       border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       border: 1px dashed var(--pardal-accent);
       --color: var(--pardal-accent-text);
       min-height: 38px;
+      text-transform: none;
     }
   }
+
 
   .resumo-financeiro {
     background: var(--pardal-surface-inset);

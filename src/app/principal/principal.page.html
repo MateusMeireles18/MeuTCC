@@ -183,10 +183,10 @@
                       </span>
                     </td>
                     <td>{{ item.nome }}</td>
-                    <td style="text-align: center;">{{ item.quantidade }}</td>
+                    <td style="text-align: center;">{{ item.quantidade || 1 }}</td>
                     <td style="text-align: right;">{{ item.preco | number:'1.2-2' }}</td>
                     <td style="text-align: right; font-weight: 600;">
-                      {{ ((item.quantidade || 0) * (item.preco || 0)) | number:'1.2-2' }}
+                      {{ ((item.quantidade || 1) * (item.preco || 0)) | number:'1.2-2' }}
                     </td>
                   </tr>
                 }

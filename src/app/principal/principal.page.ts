@@ -98,23 +98,29 @@ export class PrincipalPage implements OnInit {
     });
   }
 
+  private getItemTotal(item: any): number {
+    const qtd = (item.quantidade !== null && item.quantidade !== undefined && item.quantidade !== '' && !isNaN(Number(item.quantidade))) ? Number(item.quantidade) : 1;
+    const preco = Number(item.preco) || 0;
+    return qtd * preco;
+  }
+
   getTotal(cadastro: Cadastro | null): number {
     if (!cadastro || !cadastro.itens) return 0;
-    return cadastro.itens.reduce((acc, item) => acc + ((item.quantidade || 0) * (item.preco || 0)), 0);
+    return cadastro.itens.reduce((acc, item) => acc + this.getItemTotal(item), 0);
   }
 
   getTotalPecas(cadastro: Cadastro | null): number {
     if (!cadastro || !cadastro.itens) return 0;
     return cadastro.itens
       .filter(i => (i.tipo || 'peca') === 'peca')
-      .reduce((acc, item) => acc + ((item.quantidade || 0) * (item.preco || 0)), 0);
+      .reduce((acc, item) => acc + this.getItemTotal(item), 0);
   }
 
   getTotalServicos(cadastro: Cadastro | null): number {
     if (!cadastro || !cadastro.itens) return 0;
     return cadastro.itens
       .filter(i => i.tipo === 'servico')
-      .reduce((acc, item) => acc + ((item.quantidade || 0) * (item.preco || 0)), 0);
+      .reduce((acc, item) => acc + this.getItemTotal(item), 0);
   }
 
   getStatusClass(status?: string): string {

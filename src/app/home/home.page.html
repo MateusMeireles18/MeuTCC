@@ -17,64 +17,106 @@
   </ion-header>
 
   <div id="campos">
-    <!-- Seção do Veículo -->
+    <!-- Seção Unificada: Identificação da Moto e Cliente -->
     <div class="secao-titulo">
-      <span>Identificação da Moto</span>
+      <span>Identificação da moto e cliente</span>
     </div>
 
+    <!-- Campo Principal -->
     <ion-item>
       <ion-input
         [(ngModel)]="moto"
         id="moto"
         type="text"
         placeholder="Ex.: Honda CG 160 Titan"
-        label="Modelo da Moto *"
+        label="Moto *"
         labelPlacement="floating"
       ></ion-input>
     </ion-item>
 
-    <ion-item>
-      <ion-input
-        [(ngModel)]="placa"
-        (ionInput)="formatarPlaca()"
-        id="placa"
-        type="text"
-        placeholder="Ex.: ABC-1234 ou BRA2E19"
-        label="Placa do Veículo"
-        labelPlacement="floating"
-        maxlength="8"
-      ></ion-input>
-    </ion-item>
+    <!-- Campos Opcionais Ativados -->
+    @if (mostrarPlaca) {
+      <div class="campo-extra-wrapper">
+        <ion-item class="campo-com-remover">
+          <ion-input
+            [(ngModel)]="placa"
+            (ionInput)="formatarPlaca()"
+            id="placa"
+            type="text"
+            placeholder="Ex.: ABC-1234 ou BRA2E19"
+            label="Placa do Veículo"
+            labelPlacement="floating"
+            maxlength="8"
+          ></ion-input>
+          <button type="button" class="btn-fechar-campo" (click)="removerCampo('placa')" title="Remover campo">
+            <ion-icon name="close-circle-outline"></ion-icon>
+          </button>
+        </ion-item>
+      </div>
+    }
 
-    <!-- Seção do Cliente -->
-    <div class="secao-titulo" style="margin-top: 8px;">
-      <span>Dados do Cliente</span>
-    </div>
+    @if (mostrarCliente) {
+      <div class="campo-extra-wrapper">
+        <ion-item class="campo-com-remover">
+          <ion-input
+            [(ngModel)]="cliente"
+            id="cliente"
+            type="text"
+            placeholder="Nome do proprietário"
+            label="Nome do Cliente"
+            labelPlacement="floating"
+          ></ion-input>
+          <button type="button" class="btn-fechar-campo" (click)="removerCampo('cliente')" title="Remover campo">
+            <ion-icon name="close-circle-outline"></ion-icon>
+          </button>
+        </ion-item>
+      </div>
+    }
 
-    <ion-item>
-      <ion-input
-        [(ngModel)]="cliente"
-        id="cliente"
-        type="text"
-        placeholder="Nome do proprietário"
-        label="Nome do Cliente"
-        labelPlacement="floating"
-      ></ion-input>
-    </ion-item>
+    @if (mostrarTelefone) {
+      <div class="campo-extra-wrapper">
+        <ion-item class="campo-com-remover">
+          <ion-input
+            [(ngModel)]="telefone"
+            id="telefone"
+            type="tel"
+            placeholder="Ex.: (11) 98765-4321"
+            label="WhatsApp / Telefone"
+            labelPlacement="floating"
+          ></ion-input>
+          <button type="button" class="btn-fechar-campo" (click)="removerCampo('telefone')" title="Remover campo">
+            <ion-icon name="close-circle-outline"></ion-icon>
+          </button>
+        </ion-item>
+      </div>
+    }
 
-    <ion-item>
-      <ion-input
-        [(ngModel)]="telefone"
-        id="telefone"
-        type="tel"
-        placeholder="Ex.: (11) 98765-4321"
-        label="WhatsApp / Telefone"
-        labelPlacement="floating"
-      ></ion-input>
-    </ion-item>
+    <!-- Botões para Adicionar Campos Extras (se ainda houver algum oculto) -->
+    @if (!mostrarPlaca || !mostrarCliente || !mostrarTelefone) {
+      <div class="botoes-add-campos">
+        <span class="label-add-campos">Adicionar campo:</span>
+        <div class="tags-add-container">
+          @if (!mostrarPlaca) {
+            <button type="button" class="tag-add-btn" (click)="adicionarCampo('placa')">
+              <ion-icon name="add-outline"></ion-icon> Placa
+            </button>
+          }
+          @if (!mostrarCliente) {
+            <button type="button" class="tag-add-btn" (click)="adicionarCampo('cliente')">
+              <ion-icon name="add-outline"></ion-icon> Cliente
+            </button>
+          }
+          @if (!mostrarTelefone) {
+            <button type="button" class="tag-add-btn" (click)="adicionarCampo('telefone')">
+              <ion-icon name="add-outline"></ion-icon> WhatsApp
+            </button>
+          }
+        </div>
+      </div>
+    }
 
     <!-- Seção de Status -->
-    <div class="secao-titulo" style="margin-top: 8px;">
+    <div class="secao-titulo" style="margin-top: 6px;">
       <span>Status do Serviço</span>
     </div>
 
@@ -93,65 +135,40 @@
     </div>
 
     <!-- Seção de Itens (Peças e Serviços) -->
-    <div class="secao-titulo" style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+    <div class="secao-titulo" style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
       <span>Itens e Mão de Obra</span>
       <span class="itens-contador">{{ itens.length }} {{ itens.length === 1 ? 'item' : 'itens' }}</span>
     </div>
 
     @for (item of itens; track $index) {
-      <div class="item-grupo">
-        <div class="item-grupo-topo">
-          <div class="tipo-chips">
-            <button
-              type="button"
-              class="chip-btn"
-              [class.ativo]="(item.tipo || 'peca') === 'peca'"
-              (click)="mudarTipoItem(item, 'peca')"
-            >
-              <ion-icon name="cube-outline"></ion-icon> Peça
-            </button>
-            <button
-              type="button"
-              class="chip-btn"
-              [class.ativo]="item.tipo === 'servico'"
-              (click)="mudarTipoItem(item, 'servico')"
-            >
-              <ion-icon name="construct-outline"></ion-icon> Serviço
-            </button>
+      @if (item.tipo === 'servico') {
+        <!-- Bloco de Mão de Obra -->
+        <div class="item-grupo item-servico">
+          <div class="item-grupo-topo">
+            <span class="tag-tipo-servico">
+              <ion-icon name="construct-outline"></ion-icon> Mão de Obra
+            </span>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <ion-badge color="primary" class="badge-item-total">
+                R$ {{ getItemTotal(item) | number:'1.2-2' }}
+              </ion-badge>
+
+              @if (itens.length > 1) {
+                <ion-button fill="clear" color="danger" size="small" (click)="removerItem($index)" class="btn-lixeira">
+                  <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+                </ion-button>
+              }
+            </div>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <ion-badge color="primary" class="badge-item-total">
-              R$ {{ ((item.quantidade || 0) * (item.preco || 0)) | number:'1.2-2' }}
-            </ion-badge>
-
-            @if (itens.length > 1) {
-              <ion-button fill="clear" color="danger" size="small" (click)="removerItem($index)" class="btn-lixeira">
-                <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
-              </ion-button>
-            }
-          </div>
-        </div>
-
-        <ion-item>
-          <ion-input
-            type="text"
-            [(ngModel)]="item.nome"
-            [placeholder]="item.tipo === 'servico' ? 'Ex.: Troca de óleo e filtro' : 'Ex.: Óleo Motul 10w40'"
-            [label]="item.tipo === 'servico' ? 'Descrição do Serviço' : 'Nome da Peça'"
-            labelPlacement="floating"
-          ></ion-input>
-        </ion-item>
-
-        <div class="linha-valores">
-          <ion-item class="campo-qtd">
+          <ion-item>
             <ion-input
-              [(ngModel)]="item.quantidade"
-              type="number"
-              placeholder="1"
-              label="Qtd."
+              type="text"
+              [(ngModel)]="item.nome"
+              placeholder="Ex.: Troca de óleo, revisão, regulagem"
+              label="Descrição do Serviço"
               labelPlacement="floating"
-              min="1"
             ></ion-input>
           </ion-item>
 
@@ -161,15 +178,70 @@
               type="number"
               step="0.01"
               placeholder="0,00"
-              label="Preço Unit. (R$)"
+              label="Preço do Serviço (R$)"
               labelPlacement="floating"
             ></ion-input>
           </ion-item>
         </div>
-      </div>
+      } @else {
+        <!-- Bloco de Peça -->
+        <div class="item-grupo">
+          <div class="item-grupo-topo">
+            <span class="tag-tipo-peca">
+              <ion-icon name="cube-outline"></ion-icon> Peça
+            </span>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <ion-badge color="primary" class="badge-item-total">
+                R$ {{ getItemTotal(item) | number:'1.2-2' }}
+              </ion-badge>
+
+              @if (itens.length > 1) {
+                <ion-button fill="clear" color="danger" size="small" (click)="removerItem($index)" class="btn-lixeira">
+                  <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+                </ion-button>
+              }
+            </div>
+          </div>
+
+          <ion-item>
+            <ion-input
+              type="text"
+              [(ngModel)]="item.nome"
+              placeholder="Ex.: Óleo Motul 10w40"
+              label="Nome da Peça"
+              labelPlacement="floating"
+            ></ion-input>
+          </ion-item>
+
+          <div class="linha-valores">
+            <ion-item class="campo-qtd">
+              <ion-input
+                [(ngModel)]="item.quantidade"
+                type="number"
+                placeholder="1"
+                label="Qtd."
+                labelPlacement="floating"
+                min="1"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item class="campo-preco">
+              <ion-input
+                [(ngModel)]="item.preco"
+                type="number"
+                step="0.01"
+                placeholder="0,00"
+                label="Preço Unit. (R$)"
+                labelPlacement="floating"
+              ></ion-input>
+            </ion-item>
+          </div>
+        </div>
+      }
     }
 
-    <!-- Botões para adicionar -->
+    <!-- Botões para Adicionar Peça e Mão de Obra -->
     <div class="acoes-adicionar">
       <ion-button fill="clear" size="small" (click)="adicionarItem('peca')" class="btn-add-peca">
         <ion-icon name="add-outline" slot="start"></ion-icon>
@@ -185,12 +257,9 @@
     <!-- Resumo dos Totais -->
     <div class="resumo-financeiro">
       <div class="resumo-linha">
-        <span class="resumo-label">Peças:</span>
-        <span class="resumo-valor">R$ {{ getTotalPecas() | number:'1.2-2' }}</span>
-      </div>
-      <div class="resumo-linha">
-        <span class="resumo-label">Mão de Obra:</span>
-        <span class="resumo-valor">R$ {{ getTotalServicos() | number:'1.2-2' }}</span>
+        <span>Peças: <strong>R$ {{ getTotalPecas() | number:'1.2-2' }}</strong></span>
+        <span>•</span>
+        <span>Mão de Obra: <strong>R$ {{ getTotalServicos() | number:'1.2-2' }}</strong></span>
       </div>
       <div class="resumo-linha total-destaque">
         <span class="resumo-label">Total Geral:</span>
