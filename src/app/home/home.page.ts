@@ -17,10 +17,13 @@ import {
   IonSegment,
   IonSegmentButton,
   IonLabel,
+  IonModal,
+  IonSpinner,
   ToastController,
   AlertController
 } from '@ionic/angular/standalone';
 import { Cadastro, CadastroService, ItemCadastro, StatusOrcamento, TipoItem } from '../services/cadastro.service';
+import { EnderecoCep, PecaResultado, PecasService } from '../services/pecas.service';
 import { addIcons } from 'ionicons';
 import {
   addOutline,
@@ -32,7 +35,10 @@ import {
   alertCircleOutline,
   personOutline,
   callOutline,
-  closeCircleOutline
+  closeCircleOutline,
+  searchOutline,
+  locationOutline,
+  closeOutline
 } from 'ionicons/icons';
 
 @Component({
@@ -55,7 +61,9 @@ import {
     IonBackButton,
     IonSegment,
     IonSegmentButton,
-    IonLabel
+    IonLabel,
+    IonModal,
+    IonSpinner
   ],
 })
 export class HomePage implements OnInit {
@@ -77,10 +85,21 @@ export class HomePage implements OnInit {
   isEditing: boolean = false;
   salvando: boolean = false;
 
+  // Estado do modal de busca de peças e frete
+  modalBuscaAberto = false;
+  indiceItemBusca: number | null = null;
+  termoBusca = '';
+  cepBusca = '';
+  buscandoPecas = false;
+  erroBusca = '';
+  destinoCep: EnderecoCep | null = null;
+  resultadosPecas: PecaResultado[] = [];
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private cadastroService: CadastroService,
+    private pecasService: PecasService,
     private toastCtrl: ToastController,
     private alertCtrl: AlertController
   ) {
@@ -94,7 +113,10 @@ export class HomePage implements OnInit {
       alertCircleOutline,
       personOutline,
       callOutline,
-      closeCircleOutline
+      closeCircleOutline,
+      searchOutline,
+      locationOutline,
+      closeOutline
     });
   }
 
@@ -166,6 +188,75 @@ export class HomePage implements OnInit {
 
   mudarTipoItem(item: ItemCadastro, tipo: TipoItem) {
     item.tipo = tipo;
+  }
+
+  abrirBuscaPeca(index: number) {
+    this.indiceItemBusca = index;
+    this.termoBusca = (this.itens[index]?.nome || '').trim();
+    this.cepBusca = localStorage.getItem('pardal_ultimo_cep') || '';
+    this.erroBusca = '';
+    this.modalBuscaAberto = true;
+
+    if (this.termoBusca || this.cepBusca) {
+      this.pesquisarPecas();
+    }
+  }
+
+  fecharBuscaPeca() {
+    this.modalBuscaAberto = false;
+    this.indiceItemBusca = null;
+  }
+
+  formatarCepBusca() {
+    const digitos = (this.cepBusca || '').replace(/\D/g, '').slice(0, 8);
+    if (digitos.length > 5) {
+      this.cepBusca = `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
+    } else {
+      this.cepBusca = digitos;
+    }
+  }
+
+  pesquisarPecas() {
+    const cepDigitos = (this.cepBusca || '').replace(/\D/g, '');
+    if (cepDigitos.length > 0 && cepDigitos.length !== 8) {
+      this.erroBusca = 'Informe um CEP completo com 8 dígitos (ou deixe vazio).';
+      return;
+    }
+
+    if (cepDigitos.length === 8) {
+      localStorage.setItem('pardal_ultimo_cep', this.cepBusca);
+    }
+
+    this.buscandoPecas = true;
+    this.erroBusca = '';
+
+    this.pecasService.buscarPecas(this.termoBusca, cepDigitos).subscribe({
+      next: (resp) => {
+        this.buscandoPecas = false;
+        this.destinoCep = resp.destino;
+        this.resultadosPecas = resp.resultados || [];
+      },
+      error: (err) => {
+        this.buscandoPecas = false;
+        this.erroBusca = err.error?.erro || 'Não foi possível conectar na API de peças. Verifique se ela está rodando na porta 3001.';
+      }
+    });
+  }
+
+  aplicarPecaEncontrada(peca: PecaResultado, incluirFrete: boolean) {
+    if (this.indiceItemBusca === null) return;
+    const item = this.itens[this.indiceItemBusca];
+    if (!item) return;
+
+    item.nome = peca.nome;
+    item.preco = incluirFrete ? peca.totalComFrete : peca.preco;
+
+    this.mostrarToast(
+      incluirFrete
+        ? 'Peça + frete adicionados ao orçamento!'
+        : 'Preço da peça adicionado ao orçamento!'
+    );
+    this.fecharBuscaPeca();
   }
 
   getQtd(item: ItemCadastro): number {

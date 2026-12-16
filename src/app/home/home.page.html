@@ -214,6 +214,11 @@
             ></ion-input>
           </ion-item>
 
+          <button type="button" class="btn-buscar-peca-inline" (click)="abrirBuscaPeca($index)">
+            <ion-icon name="search-outline"></ion-icon>
+            Buscar preço e frete por CEP
+          </button>
+
           <div class="linha-valores">
             <ion-item class="campo-qtd">
               <ion-input
@@ -271,4 +276,117 @@
   <ion-button expand="block" (click)="enviar()" [disabled]="salvando" class="btn-salvar">
     {{ salvando ? 'Salvando...' : (isEditing ? 'Atualizar Orçamento' : 'Salvar Orçamento') }}
   </ion-button>
+
+  <!-- Modal de Busca de Peças e Frete por CEP -->
+  <ion-modal [isOpen]="modalBuscaAberto" (didDismiss)="fecharBuscaPeca()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Buscar Peça e Frete</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="fecharBuscaPeca()">
+              <ion-icon name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <div class="busca-modal-form">
+          <ion-item>
+            <ion-input
+              [(ngModel)]="termoBusca"
+              type="text"
+              placeholder="Ex.: óleo 10w40, kit relação, pastilha"
+              label="Nome da Peça ou Moto"
+              labelPlacement="floating"
+              (keyup.enter)="pesquisarPecas()"
+            ></ion-input>
+          </ion-item>
+
+          <div class="busca-cep-linha">
+            <ion-item class="campo-cep">
+              <ion-input
+                [(ngModel)]="cepBusca"
+                (ionInput)="formatarCepBusca()"
+                type="tel"
+                maxlength="9"
+                placeholder="Ex.: 01001-000"
+                label="CEP para frete"
+                labelPlacement="floating"
+                (keyup.enter)="pesquisarPecas()"
+              ></ion-input>
+            </ion-item>
+
+            <ion-button (click)="pesquisarPecas()" [disabled]="buscandoPecas" class="btn-pesquisar-api">
+              <ion-icon name="search-outline" slot="start"></ion-icon>
+              {{ buscandoPecas ? 'Buscando...' : 'Buscar' }}
+            </ion-button>
+          </div>
+
+          @if (destinoCep) {
+            <div class="cep-destino-badge">
+              <ion-icon name="location-outline"></ion-icon>
+              <span>Entrega para: <strong>{{ destinoCep.cidade }} - {{ destinoCep.uf }}</strong> ({{ destinoCep.fonte }})</span>
+            </div>
+          }
+
+          @if (erroBusca) {
+            <div class="busca-erro">{{ erroBusca }}</div>
+          }
+        </div>
+
+        @if (buscandoPecas) {
+          <div class="busca-loading">
+            <ion-spinner name="crescent" color="primary"></ion-spinner>
+            <p>Consultando peças e calculando frete...</p>
+          </div>
+        } @else {
+          <div class="busca-resultados">
+            @for (peca of resultadosPecas; track peca.id) {
+              <div class="peca-resultado-card">
+                <div class="peca-res-topo">
+                  <span class="peca-res-categoria">{{ peca.categoria }}</span>
+                  <span class="peca-res-fornecedor">{{ peca.fornecedor }} ({{ peca.ufOrigem }})</span>
+                </div>
+
+                <div class="peca-res-nome">{{ peca.nome }}</div>
+
+                <div class="peca-res-valores">
+                  <span>Peça: <strong>R$ {{ peca.preco | number:'1.2-2' }}</strong></span>
+
+                  @if (peca.frete.freteGratis) {
+                    <span class="frete-pill gratis">Frete Grátis ({{ peca.frete.prazoDias || 3 }}d)</span>
+                  } @else if (peca.frete.freteCalculado) {
+                    <span class="frete-pill">
+                      + Frete: R$ {{ peca.frete.valorFrete | number:'1.2-2' }}
+                      ({{ peca.frete.prazoDias }}d • {{ peca.frete.transportadoraPadrao }})
+                    </span>
+                  } @else {
+                    <span class="frete-pill neutro">Informe o CEP p/ frete</span>
+                  }
+                </div>
+
+                <div class="peca-res-acoes">
+                  <button type="button" class="btn-usar-opcao secundario" (click)="aplicarPecaEncontrada(peca, false)">
+                    Só peça (R$ {{ peca.preco | number:'1.2-2' }})
+                  </button>
+
+                  @if (peca.frete.freteCalculado && !peca.frete.freteGratis) {
+                    <button type="button" class="btn-usar-opcao primario" (click)="aplicarPecaEncontrada(peca, true)">
+                      Peça + Frete (R$ {{ peca.totalComFrete | number:'1.2-2' }})
+                    </button>
+                  }
+                </div>
+              </div>
+            } @empty {
+              <div class="busca-vazia">
+                Nenhuma peça encontrada para esse termo. Tente "óleo", "freio", "relação" ou deixe vazio para ver todas.
+              </div>
+            }
+          </div>
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

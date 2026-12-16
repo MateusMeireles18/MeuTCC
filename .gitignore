@@ -79,3 +79,9 @@ back-end/**/obj/
 *.db-shm
 *.db-wal
 
+# API de peças (variáveis sensíveis e dependências locais)
+.env
+pecas-api/.env
+pecas-api/node_modules/
+
+

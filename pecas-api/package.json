@@ -1,0 +1,14 @@
+{
+  "name": "oficina-pardal-pecas-api",
+  "version": "1.0.0",
+  "description": "API externa para busca de peças de moto e cálculo de frete por CEP (ViaCEP + Melhor Envio Sandbox com fallback por estado)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

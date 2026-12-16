@@ -174,6 +174,31 @@
     }
   }
 
+  .btn-buscar-peca-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    align-self: flex-start;
+    background: var(--pardal-surface);
+    border: 1px dashed var(--pardal-accent);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--pardal-accent-text);
+    cursor: pointer;
+
+    ion-icon {
+      font-size: 0.95rem;
+    }
+
+    &:active {
+      background: var(--pardal-accent);
+      color: var(--pardal-btn-primary-text);
+    }
+  }
+
   .acoes-adicionar {
     display: grid;
     grid-template-columns: 1fr 1fr;
