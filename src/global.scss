@@ -326,3 +326,148 @@ ion-alert {
     display: none !important;
   }
 }
+
+/* Modal de Busca de Peças e Frete por CEP */
+.busca-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  ion-item {
+    --background: var(--pardal-input-bg);
+    --border-radius: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--pardal-input-border);
+  }
+}
+
+.busca-cep-linha {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: stretch;
+
+  .btn-pesquisar-api {
+    margin: 0;
+    --background: var(--pardal-btn-primary-bg);
+    --color: var(--pardal-btn-primary-text);
+    --border-radius: 12px;
+    font-weight: 700;
+  }
+}
+
+.cep-destino-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--pardal-accent-text);
+  background: var(--pardal-surface-inset);
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.busca-erro {
+  background: #fdecea;
+  color: #b42318;
+  font-size: 0.82rem;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.busca-loading,
+.busca-vazia {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--pardal-text-muted);
+  font-size: 0.88rem;
+}
+
+.busca-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.peca-resultado-card {
+  background: var(--ion-card-background);
+  border: 1px solid var(--pardal-border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.peca-res-topo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--pardal-text-muted);
+
+  .peca-res-categoria {
+    font-weight: 700;
+    color: var(--pardal-accent-text);
+    text-transform: uppercase;
+  }
+}
+
+.peca-res-nome {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--pardal-text);
+}
+
+.peca-res-valores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.frete-pill {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pardal-surface-inset);
+  color: var(--pardal-text);
+  font-weight: 600;
+
+  &.gratis {
+    background: #e3f5e8;
+    color: #1f6b3b;
+  }
+
+  &.neutro {
+    color: var(--pardal-text-muted);
+  }
+}
+
+.peca-res-acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+
+  .btn-usar-opcao {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--pardal-accent);
+
+    &.secundario {
+      background: transparent;
+      color: var(--pardal-accent-text);
+    }
+
+    &.primario {
+      background: var(--pardal-btn-primary-bg);
+      color: var(--pardal-btn-primary-text);
+      border-color: transparent;
+    }
+  }
+}
