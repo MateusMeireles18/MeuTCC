@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { consultarCep, limparCep } from './services/cepService.js';
-import { calcularFretePeca } from './services/freteService.js';
+import { calcularFreteAvulso, calcularFretePeca } from './services/freteService.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -15,6 +15,8 @@ if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
 
 const PORT = Number(process.env.PORT) || 3001;
 const CONFIG = {
+  cepCertoToken: (process.env.CEPCERTO_POSTAGE_TOKEN || process.env.CEPCERTO_KEY || '').trim(),
+  cepCertoBaseUrl: (process.env.CEPCERTO_BASE_URL || 'https://cepcerto.com').trim().replace(/\/$/, ''),
   melhorEnvioToken: (process.env.MELHOR_ENVIO_TOKEN || '').trim(),
   userAgent: (process.env.MELHOR_ENVIO_USER_AGENT || 'OficinaPardalTCC (contato@oficinapardal.com)').trim()
 };
@@ -81,6 +83,7 @@ const server = http.createServer(async (req, res) => {
       enviarJson(res, 200, {
         status: 'online',
         servico: 'Oficina Pardal - API Externa de Peças e Frete',
+        cepCertoAtivo: Boolean(CONFIG.cepCertoToken),
         melhorEnvioSandboxAtivo: Boolean(CONFIG.melhorEnvioToken),
         totalPecasCatalogo: CATALOGO_PECAS.length
       });
@@ -92,6 +95,42 @@ const server = http.createServer(async (req, res) => {
       const cepInformado = rota.replace('/api/cep/', '');
       const endereco = await consultarCep(cepInformado);
       enviarJson(res, 200, endereco);
+      return;
+    }
+
+    // Rota de frete usando endpoint JSON do CepCerto: GET /api/frete/calcular?...
+    if (req.method === 'GET' && rota === '/api/frete/calcular') {
+      const cepOrigemParam = limparCep(url.searchParams.get('cepOrigem') || '');
+      const cepDestinoParam = limparCep(url.searchParams.get('cepDestino') || '');
+
+      if (cepOrigemParam.length !== 8) {
+        throw new Error('CEP de Origem inválido. Informe os 8 dígitos.');
+      }
+      if (cepDestinoParam.length !== 8) {
+        throw new Error('CEP de Destino inválido. Informe os 8 dígitos.');
+      }
+
+      const [origem, destino] = await Promise.all([
+        consultarCep(cepOrigemParam),
+        consultarCep(cepDestinoParam)
+      ]);
+
+      const pacote = {
+        pesoKg: Math.max(0.1, Number(url.searchParams.get('pesoKg')) || 0.3),
+        alturaCm: Math.max(2, Number(url.searchParams.get('alturaCm')) || 4),
+        larguraCm: Math.max(10, Number(url.searchParams.get('larguraCm')) || 10),
+        comprimentoCm: Math.max(10, Number(url.searchParams.get('comprimentoCm')) || 10),
+        valorDeclarado: Math.max(0, Number(url.searchParams.get('valorDeclarado')) || 50)
+      };
+
+      const frete = await calcularFreteAvulso(pacote, origem, destino, CONFIG);
+
+      enviarJson(res, 200, {
+        origem,
+        destino,
+        pacote,
+        frete
+      });
       return;
     }
 
@@ -168,9 +207,11 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`API de Peças e Frete rodando em http://localhost:${PORT}`);
-  console.log(
-    CONFIG.melhorEnvioToken
-      ? 'Modo frete: Melhor Envio Sandbox ativo (com fallback por estado)'
-      : 'Modo frete: Estimado por estado via ViaCEP/BrasilAPI (defina MELHOR_ENVIO_TOKEN para ativar o Sandbox)'
-  );
+  if (CONFIG.cepCertoToken) {
+    console.log(`Modo frete: API CepCerto ativa (${CONFIG.cepCertoBaseUrl}/api-cotacao-frete/)`);
+  } else if (CONFIG.melhorEnvioToken) {
+    console.log('Modo frete: Melhor Envio Sandbox ativo (com fallback por estado)');
+  } else {
+    console.log('Modo frete: Estimado por estado via ViaCEP/BrasilAPI (defina CEPCERTO_POSTAGE_TOKEN no .env para ativar o CepCerto)');
+  }
 });

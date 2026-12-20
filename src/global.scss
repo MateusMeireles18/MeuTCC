@@ -471,3 +471,190 @@ ion-alert {
     }
   }
 }
+
+/* Estilos da tela de Frete estilo CEP Certo */
+.modal-abas {
+  margin-bottom: 12px;
+
+  ion-segment {
+    --background: var(--pardal-surface-inset);
+    border-radius: 12px;
+    padding: 3px;
+    border: 1px solid var(--pardal-border);
+  }
+}
+
+.cepcerto-ceps {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+  align-items: center;
+
+  .btn-inverter-cep {
+    background: var(--pardal-surface);
+    border: 1px solid var(--pardal-border);
+    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pardal-terracota);
+    font-size: 1.15rem;
+    cursor: pointer;
+  }
+}
+
+.cepcerto-medidas {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.cepcerto-peso-valor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-calcular-cepcerto {
+  margin-top: 4px;
+  --background: var(--pardal-btn-primary-bg);
+  --color: var(--pardal-btn-primary-text);
+  --border-radius: 12px;
+  font-weight: 800;
+  min-height: 44px;
+}
+
+.cepcerto-enderecos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  .cepcerto-endereco-box {
+    background: var(--pardal-surface-inset);
+    border: 1px solid var(--pardal-border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: var(--pardal-text);
+  }
+}
+
+.cepcerto-resumo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+
+  span {
+    font-size: 0.74rem;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--ion-card-background);
+    border: 1px solid var(--pardal-border);
+    color: var(--pardal-text);
+  }
+}
+
+.cepcerto-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cepcerto-opcao-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--pardal-border);
+  background: var(--ion-card-background);
+  cursor: pointer;
+  text-align: left;
+
+  &.selecionada {
+    border: 2px solid #2e8540;
+    background: rgba(46, 133, 64, 0.08);
+  }
+
+  .cepcerto-radio {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--pardal-text-muted);
+    flex-shrink: 0;
+    position: relative;
+
+    &.marcado {
+      border-color: #2e8540;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 3px;
+        border-radius: 50%;
+        background: #2e8540;
+      }
+    }
+  }
+
+  .cepcerto-opcao-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--pardal-text);
+  }
+
+  .cepcerto-servico {
+    font-weight: 800;
+  }
+
+  .cepcerto-preco {
+    font-weight: 800;
+    color: #2e8540;
+  }
+
+  .cepcerto-prazo {
+    font-size: 0.78rem;
+    color: var(--pardal-text-muted);
+  }
+
+  .cepcerto-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+
+    &.rapido {
+      background: #fdecea;
+      color: #b42318;
+    }
+
+    &.barato {
+      background: #e3f5e8;
+      color: #1f6b3b;
+    }
+  }
+}
+
+.cepcerto-obs {
+  margin-top: 8px;
+  font-size: 0.74rem;
+  color: var(--pardal-text-muted);
+  text-align: center;
+}
+
+.btn-aplicar-frete {
+  margin-top: 12px;
+  --background: #2e8540;
+  --color: #ffffff;
+  --border-radius: 12px;
+  font-weight: 800;
+}
