@@ -23,7 +23,7 @@ import {
   AlertController
 } from '@ionic/angular/standalone';
 import { Cadastro, CadastroService, ItemCadastro, StatusOrcamento, TipoItem } from '../services/cadastro.service';
-import { EnderecoCep, PecaResultado, PecasService } from '../services/pecas.service';
+import { CalculoFreteResponse, EnderecoCep, OpcaoFrete, PecaResultado, PecasService } from '../services/pecas.service';
 import { addIcons } from 'ionicons';
 import {
   addOutline,
@@ -38,7 +38,8 @@ import {
   closeCircleOutline,
   searchOutline,
   locationOutline,
-  closeOutline
+  closeOutline,
+  swapHorizontalOutline
 } from 'ionicons/icons';
 
 @Component({
@@ -85,9 +86,25 @@ export class HomePage implements OnInit {
   isEditing: boolean = false;
   salvando: boolean = false;
 
-  // Estado do modal de busca de peças e frete
+  // Estado do modal de frete (CepCerto) e catálogo de peças
   modalBuscaAberto = false;
+  abaModal: 'frete' | 'catalogo' = 'frete';
   indiceItemBusca: number | null = null;
+
+  // Campos da consulta de frete (enviados ao endpoint do CepCerto via pecas-api)
+  cepOrigem = '';
+  cepDestino = '';
+  alturaCm: number | null = 4;
+  larguraCm: number | null = 10;
+  comprimentoCm: number | null = 10;
+  pesoKg: number | null = 0.3;
+  valorDeclarado: number | null = 50;
+  calculandoFrete = false;
+  erroFrete = '';
+  resultadoFrete: CalculoFreteResponse | null = null;
+  opcaoFreteSelecionada: OpcaoFrete | null = null;
+
+  // Campos do catálogo de peças
   termoBusca = '';
   cepBusca = '';
   buscandoPecas = false;
@@ -116,7 +133,8 @@ export class HomePage implements OnInit {
       closeCircleOutline,
       searchOutline,
       locationOutline,
-      closeOutline
+      closeOutline,
+      swapHorizontalOutline
     });
   }
 
@@ -192,14 +210,20 @@ export class HomePage implements OnInit {
 
   abrirBuscaPeca(index: number) {
     this.indiceItemBusca = index;
-    this.termoBusca = (this.itens[index]?.nome || '').trim();
-    this.cepBusca = localStorage.getItem('pardal_ultimo_cep') || '';
+    const item = this.itens[index];
+
+    this.abaModal = 'frete';
+    this.cepOrigem = localStorage.getItem('pardal_cep_origem') || '01310-100';
+    this.cepDestino = localStorage.getItem('pardal_ultimo_cep') || '';
+    this.valorDeclarado = item?.preco && Number(item.preco) > 0 ? Number(item.preco) : 50;
+    this.erroFrete = '';
+    this.resultadoFrete = null;
+    this.opcaoFreteSelecionada = null;
+
+    this.termoBusca = (item?.nome || '').trim();
+    this.cepBusca = this.cepDestino;
     this.erroBusca = '';
     this.modalBuscaAberto = true;
-
-    if (this.termoBusca || this.cepBusca) {
-      this.pesquisarPecas();
-    }
   }
 
   fecharBuscaPeca() {
@@ -207,13 +231,84 @@ export class HomePage implements OnInit {
     this.indiceItemBusca = null;
   }
 
+  private aplicarMascaraCep(valor: string): string {
+    const digitos = (valor || '').replace(/\D/g, '').slice(0, 8);
+    return digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
+  }
+
   formatarCepBusca() {
-    const digitos = (this.cepBusca || '').replace(/\D/g, '').slice(0, 8);
-    if (digitos.length > 5) {
-      this.cepBusca = `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
-    } else {
-      this.cepBusca = digitos;
+    this.cepBusca = this.aplicarMascaraCep(this.cepBusca);
+  }
+
+  formatarCepOrigem() {
+    this.cepOrigem = this.aplicarMascaraCep(this.cepOrigem);
+  }
+
+  formatarCepDestino() {
+    this.cepDestino = this.aplicarMascaraCep(this.cepDestino);
+  }
+
+  inverterCeps() {
+    const temp = this.cepOrigem;
+    this.cepOrigem = this.cepDestino;
+    this.cepDestino = temp;
+  }
+
+  calcularFreteCepCerto() {
+    const origemDigitos = (this.cepOrigem || '').replace(/\D/g, '');
+    const destinoDigitos = (this.cepDestino || '').replace(/\D/g, '');
+
+    if (origemDigitos.length !== 8 || destinoDigitos.length !== 8) {
+      this.erroFrete = 'Preencha o CEP de Origem e o CEP de Destino com 8 dígitos.';
+      return;
     }
+
+    localStorage.setItem('pardal_cep_origem', this.cepOrigem);
+    localStorage.setItem('pardal_ultimo_cep', this.cepDestino);
+
+    this.calculandoFrete = true;
+    this.erroFrete = '';
+    this.resultadoFrete = null;
+    this.opcaoFreteSelecionada = null;
+
+    this.pecasService.calcularFrete({
+      cepOrigem: origemDigitos,
+      cepDestino: destinoDigitos,
+      pesoKg: Number(this.pesoKg) || 0.3,
+      alturaCm: Number(this.alturaCm) || 4,
+      larguraCm: Number(this.larguraCm) || 10,
+      comprimentoCm: Number(this.comprimentoCm) || 10,
+      valorDeclarado: Number(this.valorDeclarado) || 50
+    }).subscribe({
+      next: (resp) => {
+        this.calculandoFrete = false;
+        this.resultadoFrete = resp;
+        this.opcaoFreteSelecionada = resp.frete?.opcoes?.[0] || null;
+      },
+      error: (err) => {
+        this.calculandoFrete = false;
+        this.erroFrete = err.error?.erro || 'Não foi possível conectar na API de frete (porta 3001).';
+      }
+    });
+  }
+
+  selecionarOpcaoFrete(opcao: OpcaoFrete) {
+    this.opcaoFreteSelecionada = opcao;
+  }
+
+  aplicarFreteNoItem() {
+    if (this.indiceItemBusca === null || !this.opcaoFreteSelecionada) return;
+    const item = this.itens[this.indiceItemBusca];
+    if (!item) return;
+
+    const precoAtual = Number(item.preco) || 0;
+    const valorFrete = Number(this.opcaoFreteSelecionada.valor) || 0;
+    item.preco = Math.round((precoAtual + valorFrete) * 100) / 100;
+
+    this.mostrarToast(
+      `Frete ${this.opcaoFreteSelecionada.servico} (+ R$ ${valorFrete.toFixed(2)}) somado na peça!`
+    );
+    this.fecharBuscaPeca();
   }
 
   pesquisarPecas() {
