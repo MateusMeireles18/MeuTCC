@@ -1,49 +1,58 @@
-# 🏍️ MotoBudget - Sistema de Gestão de Orçamentos para Oficinas de Motos
+# 🏍️ MotoBudget (Oficina Pardal) — Sistema de Gestão de Orçamentos para Oficinas de Motos
 
 <p align="center">
   <img src="https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 10" />
   <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=c-sharp&logoColor=white" alt="C#" />
-  <img src="https://img.shields.io/badge/Ionic_8-3880FF?style=for-the-badge&logo=ionic&logoColor=white" alt="Ionic" />
-  <img src="https://img.shields.io/badge/Angular_17+-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
-  <img src="https://img.shields.io/badge/Capacitor-119EFF?style=for-the-badge&logo=capacitor&logoColor=white" alt="Capacitor" />
+  <img src="https://img.shields.io/badge/Node.js_20+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 20+" />
+  <img src="https://img.shields.io/badge/Ionic_8-3880FF?style=for-the-badge&logo=ionic&logoColor=white" alt="Ionic 8" />
+  <img src="https://img.shields.io/badge/Angular_20-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular 20" />
+  <img src="https://img.shields.io/badge/Capacitor_8-119EFF?style=for-the-badge&logo=capacitor&logoColor=white" alt="Capacitor 8" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
   <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
   <img src="https://img.shields.io/badge/Clean_Architecture-00599C?style=for-the-badge" alt="Clean Architecture" />
 </p>
 
 > 🎓 **Projeto de Conclusão de Curso (TCC)**  
 > **Curso:** Técnico em Informática com Ênfase em Programação  
-> **Tema:** Aplicativo Móvel Híbrido e Web API para Gestão e Orçamentos de Peças e Serviços em Oficinas de Motocicletas.
+> **Tema:** Aplicativo Móvel Híbrido, Web API em Clean Architecture e Serviço de Cotação de Frete para Gestão de Orçamentos em Oficinas de Motocicletas.
 
 ---
 
 ## 📌 1. Sobre o Projeto
 
-O **MotoBudget** é uma solução completa desenvolvida para suprir a necessidade de oficinas mecânicas de pequeno e médio porte no gerenciamento de orçamentos preliminares e ordens de serviço.
+O **MotoBudget (Oficina Pardal)** é uma solução completa desenvolvida para oficinas mecânicas de pequeno e médio porte gerenciarem orçamentos, peças, mão de obra e ordens de serviço de forma prática e organizada.
 
-Tradicionalmente, orçamentos nesse segmento são realizados em cadernos de papel ou blocos de notas, sujeitos a rasuras, erros em somatórias manuais de peças e perda do histórico. O MotoBudget resolve esse problema permitindo:
-- **Cadastro Ágil:** Registro imediato da motocicleta e de seus respectivos itens/serviços.
-- **Cálculo em Tempo Real:** Atualização automática do valor total à medida que serviços e peças são inseridos com preço e quantidade.
-- **Armazenamento Seguro:** Persistência em banco de dados relacional via API RESTful.
-- **Mobilidade:** Acesso direto do celular Android na bancada da oficina ou via navegador desktop.
+Tradicionalmente, orçamentos nesse segmento são anotados em cadernos de papel ou blocos de notas, sujeitos a rasuras, erros manuais de soma e perda de histórico. O projeto resolve isso oferecendo:
+
+- **Cadastro Limpo e Sob Demanda:** Tela inicial enxuta começando apenas com a identificação da moto, com botões dinâmicos para ativar **Placa** (com formatação automática em maiúsculas), **Cliente** e **WhatsApp** apenas quando necessário.
+- **Peças vs. Mão de Obra:** Separação clara entre peças (com quantidade e preço unitário, assumindo quantidade `1` automaticamente se o campo ficar vazio) e mão de obra (descrição do serviço + valor), exibindo subtotais separados e total geral em tempo real.
+- **Ciclo de Status:** Controle visual por status (`🟡 Pendente`, `🟢 Aprovado`, `✔️ Concluído`).
+- **Envio Direto pelo WhatsApp:** Montagem automática de mensagem formatada com moto, placa, itens, valores e status pronta para enviar ao cliente.
+- **Comprovante / Ordem de Serviço (O.S.):** Visualização formatada com cabeçalho da oficina, tabela discriminada de peças e serviços, campos de assinatura e termo de garantia legal de 90 dias.
+- **Cotação de Frete por CEP e Catálogo de Peças (`pecas-api`):** Serviço externo em Node.js integrado à **API oficial do CepCerto** (com consulta de endereços reais via **ViaCEP** / **BrasilAPI**, suporte opcional ao **Melhor Envio Sandbox** e fallback automático por estado), exibindo selos de **⚡ Mais rápido** e **🏷️ Mais barato** e somando o frete escolhido diretamente no orçamento.
+- **Nuvem + Local:** Back-end `.NET 10` containerizado com **Docker**, pronto para deploy no **Render** com **PostgreSQL (Neon)** em produção e **SQLite** automático em ambiente local.
 
 ---
 
 ## 🏛️ 2. Arquitetura do Sistema
 
-A aplicação foi projetada no modelo **Cliente-Servidor desacoplado**, com o front-end consumindo a API por meio de requisições HTTP REST:
+A solução segue o modelo **Cliente-Servidor desacoplado com dois serviços REST**:
 
 ```mermaid
 flowchart TD
-    subgraph Frontend ["Front-end Mobile e Web (Ionic / Angular)"]
-        UI["Interface do Usuário (Standalone Components)"]
-        CS["CadastroService (HTTP Client e RxJS)"]
-        CAP["Capacitor Android (Build APK)"]
+    subgraph Frontend ["Front-end Mobile e Web (Ionic 8 / Angular 20)"]
+        UI["Interface Standalone (Principal, Home, Anotações)"]
+        CS["CadastroService (HTTP / RxJS)"]
+        PS["PecasService (HTTP / RxJS)"]
+        CAP["Capacitor 8 (Android APK)"]
         UI --> CS
+        UI --> PS
         UI -.-> CAP
     end
 
-    subgraph Backend ["Back-end API (ASP.NET Core - Clean Architecture)"]
-        API["Budget.Api (Controllers e Swagger)"]
+    subgraph Backend ["API Principal (.NET 10 - Clean Architecture / Render)"]
+        API["Budget.Api (Controllers, CORS e Swagger)"]
         APP["Budget.Application (Services, DTOs e FluentValidation)"]
         DOM["Budget.Domain (Entidades e Regras de Negócio)"]
         INFRA["Budget.Infrastructure (EF Core e Repositório)"]
@@ -54,12 +63,23 @@ flowchart TD
         API --> INFRA
     end
 
-    subgraph Database ["Banco de Dados"]
-        DB[("SQLite: budget.db")]
-        INFRA --> DB
+    subgraph Database ["Persistência"]
+        PG[("PostgreSQL (Neon - Produção)")]
+        SQL[("SQLite (budget.db - Local)")]
+        INFRA --> PG
+        INFRA --> SQL
     end
 
-    CS -- "Requisições HTTP / JSON" --> API
+    subgraph PecasAPI ["API Externa de Frete e Peças (Node.js - pecas-api)"]
+        NODE["server.js (HTTP Nativo / CORS)"]
+        CEP["cepService.js (ViaCEP + BrasilAPI)"]
+        FRETE["freteService.js (CepCerto + Melhor Envio + Fallback UF)"]
+        NODE --> CEP
+        NODE --> FRETE
+    end
+
+    CS -- "HTTPS / JSON" --> API
+    PS -- "HTTP / JSON" --> NODE
 ```
 
 ---
@@ -67,19 +87,23 @@ flowchart TD
 ## 🛠️ 3. Tecnologias e Padrões Utilizados
 
 ### Front-end (Mobile & Web)
-- **[Ionic Framework 8](https://ionicframework.com/):** Componentes visuais móveis (cards, badges, botões, modais).
-- **[Angular 17+](https://angular.dev/):** Estrutura SPA com componentes *standalone*, diretivas e injeção de dependências.
-- **[Capacitor 6+](https://capacitorjs.com/):** Ponte nativa para compilação e execução em dispositivos Android.
-- **[TypeScript](https://www.typescriptlang.org/):** Tipagem estática para maior previsibilidade e segurança no código.
-- **[RxJS](https://rxjs.dev/):** Manipulação de fluxos assíncronos e chamadas HTTP.
+- **[Ionic Framework 8](https://ionicframework.com/):** Componentes nativos responsivos (cards, modais, segmentos, alertas e toasts).
+- **[Angular 20](https://angular.dev/):** Arquitetura moderna com *Standalone Components* e nova sintaxe de fluxo (`@if`, `@for`).
+- **[Capacitor 8](https://capacitorjs.com/):** Empacotamento híbrido para Android.
+- **[TypeScript](https://www.typescriptlang.org/)** e **[RxJS](https://rxjs.dev/):** Tipagem forte e chamadas HTTP reativas.
 
-### Back-end (API & Banco de Dados)
-- **[.NET 10 / ASP.NET Core Web API](https://dotnet.microsoft.com/):** Back-end compilado, de alta performance e escalável.
-- **Clean Architecture (Arquitetura Limpa):** Separação em camadas estritas (`Domain`, `Application`, `Infrastructure`, `Api`).
-- **Entity Framework Core (EF Core):** Mapeamento Objeto-Relacional (ORM) e gestão de migrações estruturais (*Migrations*).
-- **SQLite:** Banco de dados relacional leve e embutido em arquivo local (`budget.db`).
-- **FluentValidation:** Validações de entrada desacopladas dos modelos da API.
-- **Swagger / OpenAPI:** Documentação e console interativo para testes de rotas.
+### Back-end Principal (`back-end/`)
+- **[.NET 10 / ASP.NET Core Web API](https://dotnet.microsoft.com/):** API RESTful compilada e escalável.
+- **Clean Architecture:** Separação estrita entre `Budget.Domain`, `Budget.Application`, `Budget.Infrastructure` e `Budget.Api`.
+- **Entity Framework Core:** Suporte híbrido automático — usa **PostgreSQL (`Npgsql`)** quando `DATABASE_URL` está configurada (Neon/Render) e **SQLite** em desenvolvimento local.
+- **FluentValidation & Swagger (OpenAPI):** Validação declarativa de payloads e documentação interativa.
+- **Docker:** `Dockerfile` multi-stage para deploy contínuo no **Render**.
+
+### API Externa de Peças e Frete (`pecas-api/`)
+- **Node.js 20+ (Zero Dependências Externas):** Servidor HTTP nativo em ES Modules (`node:http`, `fetch` nativo e `process.loadEnvFile`).
+- **CepCerto API (`POST /api-cotacao-frete/`):** Cotação real de frete por CEP, peso, dimensões e valor declarado usando `CEPCERTO_POSTAGE_TOKEN`.
+- **ViaCEP & BrasilAPI:** Validação e preenchimento real de endereços de origem e destino (logradouro, bairro, cidade e UF) com redundância automática.
+- **Melhor Envio Sandbox (Opcional) + Fallback por UF:** Garantia de disponibilidade contínua mesmo sem token configurado ou em caso de instabilidade externa.
 
 ---
 
@@ -88,129 +112,122 @@ flowchart TD
 ```text
 meuApp/
 ├── back-end/
+│   ├── Dockerfile                   # Build multi-stage para deploy no Render
 │   └── src/
-│       ├── Budget.Domain/           # Entidades (Budget), Exceções e Interfaces
-│       ├── Budget.Application/      # DTOs, Serviços de Casos de Uso e Validações
-│       ├── Budget.Infrastructure/   # DbContext do EF Core, Repositório e SQLite
-│       └── Budget.Api/              # Controllers, Program.cs e Swagger
+│       ├── Budget.Domain/           # Entidade Budget, DomainException e IBudgetRepository
+│       ├── Budget.Application/      # DTOs, BudgetService e FluentValidation
+│       ├── Budget.Infrastructure/   # BudgetsDbContext (PostgreSQL/SQLite) e BudgetRepository
+│       └── Budget.Api/              # BudgetController, Program.cs e Swagger
+│
+├── pecas-api/                       # API externa em Node.js para frete e catálogo de peças
+│   ├── server.js                    # Rotas HTTP (/health, /api/cep/:cep, /api/frete/calcular, /api/pecas)
+│   ├── services/
+│   │   ├── cepService.js            # Consulta de CEP real (ViaCEP + BrasilAPI)
+│   │   └── freteService.js          # Integração CepCerto, Melhor Envio Sandbox e fallback UF
+│   ├── data/
+│   │   └── pecas.json               # Catálogo inicial de peças de motocicleta
+│   ├── .env.example                 # Modelo de variáveis de ambiente (token CepCerto)
+│   └── README.md                    # Documentação específica da API de frete
 │
 ├── src/
 │   ├── app/
-│   │   ├── principal/               # Tela inicial com listagem e resumo de valores
-│   │   ├── home/                    # Tela de cadastro/edição dinâmica de orçamentos
-│   │   ├── anotacoes/               # Bloco de recados e anotações rápidas
+│   │   ├── principal/               # Listagem de orçamentos, WhatsApp e Modal de O.S.
+│   │   ├── home/                    # Formulário dinâmico de orçamento + Modal de Frete/Peças
+│   │   ├── anotacoes/               # Bloco de anotações rápidas
 │   │   └── services/
-│   │       └── cadastro.service.ts  # Comunicação com a API e adaptador de dados
-│   ├── environments/                # Configuração de URL da API (rede local/produção)
-│   └── theme/                       # Estilização global e variáveis SCSS
+│   │       ├── cadastro.service.ts  # Integração com Budget.Api e serialização de metadados
+│   │       └── pecas.service.ts     # Integração com a pecas-api (frete e catálogo)
+│   ├── environments/                # URLs das APIs (local e produção)
+│   ├── global.scss                  # Estilos globais, impressão de O.S. e modal de frete
+│   └── theme/                       # Paleta de cores e variáveis SCSS (claro/escuro)
 │
-├── android/                         # Projeto nativo gerado pelo Capacitor
-├── capacitor.config.ts              # Configurações do Capacitor
-├── angular.json                     # Configurações do ecossistema Angular
-└── package.json                     # Dependências do front-end
+├── android/                         # Projeto Android gerado pelo Capacitor
+├── capacitor.config.ts
+├── angular.json
+└── package.json
 ```
 
 ---
 
-## 🌐 5. Endpoints da API REST
+## 🌐 5. Endpoints das APIs
 
-Base URL (desenvolvimento local): `http://<SEU_IP_LOCAL>:5042/api/Budget`
+### A) API Principal de Orçamentos (`back-end`)
+- **Produção (Render):** `https://meutcc.onrender.com/api/Budget`
+- **Local:** `http://localhost:5042/api/Budget`
 
 | Método | Rota | Descrição | Status Sucesso |
 | :---: | :--- | :--- | :---: |
 | `GET` | `/api/Budget` | Lista todos os orçamentos cadastrados | `200 OK` |
 | `GET` | `/api/Budget/{id}` | Busca os detalhes de um orçamento pelo ID (GUID) | `200 OK` |
-| `POST` | `/api/Budget` | Cria um novo orçamento com múltiplos itens | `201 Created` |
-| `PUT` | `/api/Budget/{id}` | Atualiza dados e itens de um orçamento existente | `204 NoContent` |
+| `POST` | `/api/Budget` | Cria um novo orçamento | `201 Created` |
+| `PUT` | `/api/Budget/{id}` | Atualiza dados e itens de um orçamento | `204 NoContent` |
 | `DELETE`| `/api/Budget/{id}` | Exclui permanentemente um orçamento | `204 NoContent` |
+
+### B) API Externa de Frete e Peças (`pecas-api`)
+- **Local:** `http://localhost:3001`
+
+| Método | Rota | Descrição |
+| :---: | :--- | :--- |
+| `GET` | `/health` | Verifica status da API e integrações ativas (`cepCertoAtivo`, etc.) |
+| `GET` | `/api/cep/{cep}` | Valida e retorna logradouro, bairro, cidade e UF via ViaCEP/BrasilAPI |
+| `GET` | `/api/frete/calcular` | Calcula frete real por CEP Origem, CEP Destino, peso, dimensões e seguro (CepCerto) |
+| `GET` | `/api/pecas?termo=...&cep=...` | Pesquisa peças no catálogo com cálculo de frete por CEP |
 
 ---
 
-## 🚀 6. Como Executar o Projeto
+## 🚀 6. Como Executar o Projeto Localmente
 
 ### Pré-requisitos
 - [.NET SDK 10+](https://dotnet.microsoft.com/download)
-- [Node.js 18+](https://nodejs.org/) e `npm`
-- [Ionic CLI](https://ionicframework.com/docs/cli) instalado globalmente:
-  ```bash
-  npm install -g @ionic/cli
-  ```
+- [Node.js 20+](https://nodejs.org/) e `npm`
+- [Ionic CLI](https://ionicframework.com/docs/cli): `npm install -g @ionic/cli`
+
+### 1. Subir o Back-end Principal (.NET — porta `5042`)
+```bash
+cd back-end/src/Budget.Api
+dotnet run
+```
+> Swagger disponível em: `http://localhost:5042/swagger`
+
+### 2. Subir a API de Frete e Peças (Node.js — porta `3001`)
+1. *(Opcional, para cotação real do CepCerto)* Copie `pecas-api/.env.example` para `pecas-api/.env` e informe seu token:
+   ```env
+   PORT=3001
+   CEPCERTO_POSTAGE_TOKEN=seu_token_de_postagem
+   ```
+2. Em um segundo terminal:
+   ```bash
+   cd pecas-api
+   npm start
+   ```
+> Status disponível em: `http://localhost:3001/health`
+
+### 3. Subir o Front-end (Ionic / Angular — porta `8100`)
+Em um terceiro terminal, na raiz do projeto:
+```bash
+npm install
+ionic serve
+```
+> Aplicativo disponível em: `http://localhost:8100`
+
+### 4. Compilar e sincronizar para Android (Opcional)
+```bash
+npm run build
+npx cap copy android
+npx cap open android
+```
 
 ---
 
-### Passo 1: Executar o Back-end (.NET API)
+## 🌟 7. Diferenciais Técnicos do TCC
 
-1. Entre na pasta da API:
-   ```bash
-   cd back-end/src/Budget.Api
-   ```
-
-2. Execute as migrações para inicializar o banco de dados SQLite:
-   ```bash
-   dotnet ef database update --project ../Budget.Infrastructure
-   ```
-
-3. Inicie a API:
-   ```bash
-   dotnet run
-   ```
-
-> 💡 A API iniciará escutando em `http://0.0.0.0:5042`.  
-> Para testar no navegador, acesse o Swagger: **`http://localhost:5042/swagger`**
-
----
-
-### Passo 2: Executar o Front-end (Ionic / Angular)
-
-1. Em outro terminal, na raiz do projeto (`meuApp`):
-   ```bash
-   npm install
-   ```
-
-2. Verifique o arquivo `src/environments/environment.ts` e informe o IP da sua máquina na rede local:
-   ```typescript
-   export const environment = {
-     production: false,
-     apiUrl: 'http://<SEU_IP_LOCAL>:5042/api/Budget'
-   };
-   ```
-
-3. Inicie o servidor do Ionic:
-   ```bash
-   ionic serve
-   ```
-
-> O aplicativo abrirá automaticamente no navegador em: **`http://localhost:8100`**
-
----
-
-### Passo 3: Compilar para Android (Opcional)
-
-1. Gere a versão de distribuição do front-end:
-   ```bash
-   ionic build
-   ```
-
-2. Sincronize com o projeto Android:
-   ```bash
-   npx cap sync android
-   ```
-
-3. Abra o projeto no Android Studio:
-   ```bash
-   npx cap open android
-   ```
-
----
-
-## 🌟 7. Diferenciais Técnicos Apresentados no TCC
-
-- **Arquitetura em Camadas (Clean Architecture):** Garante que a regra de negócio do domínio não dependa de banco de dados, bibliotecas externas ou frameworks web.
-- **Modelagem com Entidade Rica:** A classe de domínio `Budget` protege suas propriedades com encapsulamento e métodos de fábrica `Create` e `Update`, validando o estado antes de qualquer persistência.
-- **Suporte a Dispositivo Móvel em Rede Local:** Configuração de escuta no host `0.0.0.0` e política de CORS aberta para testes práticos com celular físico conectado no mesmo Wi-Fi.
-- **Interface Reativa:** Inclusão e exclusão de itens de serviço na tela com recálculo instantâneo de totais.
+- **Clean Architecture no .NET 10:** Domínio isolado de frameworks e banco de dados, com entidade rica (`Budget.Create` / `Budget.Update`) e validação com FluentValidation.
+- **Persistência Híbrida (Nuvem e Local):** Alternância automática entre **PostgreSQL no Neon** (via `DATABASE_URL` no Render) e **SQLite** local sem alterar o código-fonte.
+- **Integração entre Múltiplas APIs Externas:** Consumo seguro de **CepCerto**, **ViaCEP**, **BrasilAPI** e suporte ao **Melhor Envio Sandbox** através de uma API intermediária (`pecas-api`) que protege credenciais via `.env` e possui fallback automático.
+- **Fluxo Real de Oficina:** Campos sob demanda, cálculo inteligente de peças e mão de obra, integração com WhatsApp e emissão de Ordem de Serviço.
+- **Boas Práticas de Versionamento:** Fluxo com proteção de branch (`main`), desenvolvimento em *feature branches* e revisão via Pull Requests.
 
 ---
 
 ## 👨‍🎓 Autor
-Desenvolvido como projeto de **Trabalho de Conclusão de Curso (TCC)** no **Curso Técnico em Informática com Ênfase em Programação**.
+Desenvolvido por **Mateus Meireles** como projeto de **Trabalho de Conclusão de Curso (TCC)** no **Curso Técnico em Informática com Ênfase em Programação**.
