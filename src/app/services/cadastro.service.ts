@@ -8,6 +8,7 @@ export type TipoItem = 'peca' | 'servico';
 export type StatusOrcamento = 'Pendente' | 'Aprovado' | 'Concluido';
 
 export interface ItemCadastro {
+  id?: string;
   nome: string;
   quantidade: number;
   preco: number;
@@ -24,21 +25,27 @@ export interface Cadastro {
   itens: ItemCadastro[];
 }
 
+export interface BudgetItemApiDto {
+  id?: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  type: TipoItem;
+  subtotal?: number;
+}
+
 export interface BudgetApiDto {
   id?: string;
   title: string;
   description?: string;
+  plate?: string;
+  customerName?: string;
+  customerPhone?: string;
+  status?: StatusOrcamento;
   amount: number;
   createdAt?: string;
   updatedAt?: string;
-}
-
-interface BudgetMetadata {
-  placa?: string;
-  cliente?: string;
-  telefone?: string;
-  status?: StatusOrcamento;
-  itens: ItemCadastro[];
+  items?: BudgetItemApiDto[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -79,22 +86,32 @@ export class CadastroService {
   }
 
   private toCadastro(dto: BudgetApiDto): Cadastro {
+    let placa = dto.plate || '';
+    let cliente = dto.customerName || '';
+    let telefone = dto.customerPhone || '';
+    let status: StatusOrcamento = (dto.status as StatusOrcamento) || 'Pendente';
     let itens: ItemCadastro[] = [];
-    let placa = '';
-    let cliente = '';
-    let telefone = '';
-    let status: StatusOrcamento = 'Pendente';
 
-    if (dto.description) {
+    // Modelo normalizado (tabela BudgetItems)
+    if (Array.isArray(dto.items) && dto.items.length > 0) {
+      itens = dto.items.map(i => ({
+        id: i.id,
+        nome: i.name || '',
+        quantidade: i.quantity ?? 1,
+        preco: Number(i.unitPrice) || 0,
+        tipo: i.type === 'servico' ? 'servico' : 'peca'
+      }));
+    } else if (dto.description) {
+      // Compatibilidade retroativa para registros antigos salvos antes da normalização
       try {
         const parsed = JSON.parse(dto.description);
         if (Array.isArray(parsed)) {
           itens = parsed;
         } else if (typeof parsed === 'object' && parsed !== null) {
-          placa = parsed.placa || '';
-          cliente = parsed.cliente || '';
-          telefone = parsed.telefone || '';
-          status = parsed.status || 'Pendente';
+          placa = placa || parsed.placa || '';
+          cliente = cliente || parsed.cliente || '';
+          telefone = telefone || parsed.telefone || '';
+          status = parsed.status || status;
           itens = Array.isArray(parsed.itens) ? parsed.itens : [];
         }
       } catch {
@@ -107,9 +124,10 @@ export class CadastroService {
     }
 
     itens = itens.map(i => ({
+      id: i.id,
       nome: i.nome || '',
       quantidade: i.quantidade ?? 1,
-      preco: i.preco ?? 0,
+      preco: Number(i.preco) || 0,
       tipo: i.tipo === 'servico' ? 'servico' : 'peca'
     }));
 
@@ -125,20 +143,25 @@ export class CadastroService {
   }
 
   private toApiDto(cadastro: Cadastro): BudgetApiDto {
-    const totalAmount = cadastro.itens?.reduce((acc, item) => acc + ((item.quantidade || 0) * (item.preco || 0)), 0) || 0;
-    const metadata: BudgetMetadata = {
-      placa: cadastro.placa?.trim() || '',
-      cliente: cadastro.cliente?.trim() || '',
-      telefone: cadastro.telefone?.trim() || '',
-      status: cadastro.status || 'Pendente',
-      itens: cadastro.itens || []
-    };
+    const items: BudgetItemApiDto[] = (cadastro.itens || []).map(item => ({
+      name: item.nome?.trim() || '',
+      quantity: item.tipo === 'servico' ? 1 : (Number(item.quantidade) || 1),
+      unitPrice: Number(item.preco) || 0,
+      type: item.tipo === 'servico' ? 'servico' : 'peca'
+    }));
+
+    const totalAmount = items.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0);
 
     return {
       id: cadastro.id,
       title: cadastro.moto?.trim() || 'Sem Moto',
-      description: JSON.stringify(metadata),
-      amount: totalAmount
+      description: '',
+      plate: cadastro.placa?.trim().toUpperCase() || '',
+      customerName: cadastro.cliente?.trim() || '',
+      customerPhone: cadastro.telefone?.trim() || '',
+      status: cadastro.status || 'Pendente',
+      amount: totalAmount,
+      items
     };
   }
 }

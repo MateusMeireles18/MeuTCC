@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using static Budget.Application.BudgetDTO;
-// Alias para evitar conflito entre a entidade e o namespace Budget
 using BudgetEntity = Budget.Domain.Budget;
 
 namespace Budget.Application;
@@ -21,7 +20,18 @@ public class BudgetService : IBudgetService
 
     public async Task<BudgetResponse> CreateAsync(CreateBudgetRequest request, CancellationToken ct = default)
     {
-        var budget = BudgetEntity.Create(request.Title, request.Description, request.Amount);
+        var items = request.Items?.Select(i => (i.Name, i.Quantity, i.UnitPrice, i.Type));
+
+        var budget = BudgetEntity.Create(
+            request.Title,
+            request.Description,
+            request.Amount,
+            request.Plate,
+            request.CustomerName,
+            request.CustomerPhone,
+            request.Status,
+            items
+        );
 
         await _repository.AddAsync(budget, ct);
         return MapToResponse(budget);
@@ -45,7 +55,18 @@ public class BudgetService : IBudgetService
         if (budget is null)
             throw new KeyNotFoundException("Orçamento não encontrado.");
 
-        budget.Update(request.Title, request.Description, request.Amount);
+        var items = request.Items?.Select(i => (i.Name, i.Quantity, i.UnitPrice, i.Type));
+
+        budget.Update(
+            request.Title,
+            request.Description,
+            request.Amount,
+            request.Plate,
+            request.CustomerName,
+            request.CustomerPhone,
+            request.Status,
+            items
+        );
 
         await _repository.UpdateAsync(budget, ct);
     }
@@ -56,5 +77,24 @@ public class BudgetService : IBudgetService
     }
 
     private static BudgetResponse MapToResponse(BudgetEntity b) =>
-        new(b.Id, b.Title, b.Description, b.Amount, b.CreatedAt, b.UpdateAt);
+        new(
+            b.Id,
+            b.Title,
+            b.Description,
+            b.Plate,
+            b.CustomerName,
+            b.CustomerPhone,
+            b.Status,
+            b.Amount,
+            b.CreatedAt,
+            b.UpdateAt,
+            b.Items.Select(i => new BudgetItemResponse(
+                i.Id,
+                i.Name,
+                i.Quantity,
+                i.UnitPrice,
+                i.Type,
+                i.Subtotal
+            )).ToList()
+        );
 }
